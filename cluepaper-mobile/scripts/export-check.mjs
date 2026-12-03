@@ -1,0 +1,46 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+const errors = [];
+page.on('pageerror', (error) => errors.push(error.message));
+page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+await page.getByRole('button', { name: /Yeni yarışma oluştur/ }).click();
+for (let index = 0; index < 4; index += 1) await page.getByRole('button', { name: 'Soru sayısını azalt' }).click();
+await page.getByRole('button', { name: /Örnek içerikle başla/ }).click();
+await page.getByRole('button', { name: 'Soruyu sabitle' }).click();
+await page.getByRole('button', { name: 'Kullanıldı', exact: true }).click();
+const before = await page.evaluate(() => JSON.parse(localStorage.getItem('paper-reel-studio-mobile-v1')));
+assert.equal(before.projects[0].questions.length, 1);
+assert.equal(before.projects[0].questions[0].pinned, true);
+assert.equal(before.projects[0].questions[0].used, true);
+assert.equal(before.usedHistory.length, 1);
+await page.reload({ waitUntil: 'networkidle' });
+const after = await page.evaluate(() => JSON.parse(localStorage.getItem('paper-reel-studio-mobile-v1')));
+assert.equal(after.projects[0].questions[0].pinned, true);
+assert.equal(after.projects[0].questions[0].used, true);
+await page.getByRole('button', { name: 'Kış Rekorları projesini aç' }).first().click();
+await page.locator('.timing-settings .segmented-control').first().getByRole('button', { name: '3 sn', exact: true }).click();
+await page.locator('.timing-settings .segmented-control').last().getByRole('button', { name: '2 sn', exact: true }).click();
+
+const pngDownload = page.waitForEvent('download');
+await page.getByRole('button', { name: /PNG kapak indir/ }).click();
+const png = await pngDownload;
+await png.saveAs('/home/user/artifacts/test-cover-1080x1920.png');
+
+await page.getByRole('button', { name: /Videoyu üret/ }).click();
+const videoDownload = page.waitForEvent('download', { timeout: 45_000 });
+await page.getByRole('button', { name: /Üretimi başlat/ }).click();
+const video = await videoDownload;
+const filename = video.suggestedFilename();
+await video.saveAs(`/home/user/artifacts/${filename}`);
+const stat = await fs.stat(`/home/user/artifacts/${filename}`);
+assert.ok(stat.size > 10_000, `Video too small: ${stat.size}`);
+await page.getByText('Videon hazır', { exact: true }).waitFor();
+console.log(JSON.stringify({ filename, bytes: stat.size, persisted: true, errors }, null, 2));
+assert.deepEqual(errors, []);
+await browser.close();
