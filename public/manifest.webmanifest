@@ -3,15 +3,16 @@
   "short_name": "Paper Reel",
   "description": "Dikey bilgi yarışmaları, bulmacalar ve düellolar için mobil video stüdyosu.",
   "lang": "tr",
-  "start_url": "/",
-  "scope": "/",
+  "id": "/cluepaper-mobile/",
+  "start_url": "/cluepaper-mobile/",
+  "scope": "/cluepaper-mobile/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f5f5f2",
   "theme_color": "#f5f5f2",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/cluepaper-mobile/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/cluepaper-mobile/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/cluepaper-mobile/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
